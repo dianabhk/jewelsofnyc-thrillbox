@@ -260,7 +260,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KEY='tbx-jewels-entries';
 const mask=u=>{u=String(u);if(u.length<=4)return u[0]+'***';const s=Math.min(5,Math.max(3,u.length-4));return u.slice(0,2)+'*'.repeat(s)+u.slice(-2)};
 const nm=u=>esc(mask(u));
-const dn=e=>esc(e.m||mask(e.u));
+const dn=e=>(document.body.classList.contains('host')&&e.u)?esc(e.u):esc(e.m||mask(e.u));
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
