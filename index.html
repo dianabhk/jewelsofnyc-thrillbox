@@ -258,9 +258,13 @@ footer img{height:22px;opacity:.8;display:block;margin:0 auto 12px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tbx-jewels-entries';
-const mask=u=>{u=String(u);if(u.length<=4)return u[0]+'***';const s=Math.min(5,Math.max(3,u.length-4));return u.slice(0,2)+'*'.repeat(s)+u.slice(-2)};
+const mask=u=>{u=String(u);const n=u.length;if(n<2)return '*';let h=2166136261;for(const c of u.toLowerCase()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+  const r=()=>{h=(h+0x6D2B79F5)>>>0;let x=h;x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);return((x^(x>>>14))>>>0)/4294967296};
+  const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const k=Math.max(1,Math.min(n-1,Math.round(n*.55))),hide=new Set(idx.slice(0,k));return [...u].map((c,i)=>hide.has(i)?'*':c).join('')};
 const nm=u=>esc(mask(u));
-const dn=e=>(document.body.classList.contains('host')&&e.u)?esc(e.u):esc(e.m||mask(e.u));
+const dn=e=>esc(e.m||mask(e.u));
+const wn=e=>(document.body.classList.contains('host')&&e.u)?esc(e.u):dn(e);
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -340,7 +344,7 @@ function draw(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{reel.style.transition=`transform ${dur}ms cubic-bezier(.12,.72,.1,1)`;reel.style.transform=`translateY(${-y}px)`}));
   setTimeout(()=>{
     spinning=false;$('go').disabled=false;$('go').querySelector('span').textContent='Draw again';winner=e;
-    $('wcard').innerHTML=`<small>And the Thrill Box goes to</small><h3>@${dn(e)}</h3><p>Ticket ${pad(k)}${e.t>1?` of ${pad(e.t)}`:''} · ${(e.t/total*100).toFixed(2)}% chance</p>`;
+    $('wcard').innerHTML=`<small>And the Thrill Box goes to</small><h3>@${wn(e)}</h3><p>Ticket ${pad(k)}${e.t>1?` of ${pad(e.t)}`:''} · ${(e.t/total*100).toFixed(2)}% chance</p>`;
     $('wcard').classList.add('on');$('draw').classList.add('done');reel.style.transition='transform .4s';reel.style.transform=`translateY(${-(n*h-(216/2-h/2))}px)`;
     $('fair').textContent=`Winning ticket #${ticket.toLocaleString()} of ${total.toLocaleString()}, picked by the browser's secure random generator.${e.id&&document.body.classList.contains('host')?` Back office user ID: ${e.id}.`:''}`;
     confetti();renderList();
